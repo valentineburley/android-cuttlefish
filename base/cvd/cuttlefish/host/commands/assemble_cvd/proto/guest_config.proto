@@ -70,6 +70,9 @@ message Graphics {
   // Whether the guest supports cross-domain sharable query rings (required for
   // broccolini / sandboxed gfxstream_guest_angle).
   bool cross_domain_sharable_query_ring_supported = 11;
+
+  // Whether the guest has a separate apex for the Turnip Vulkan driver.
+  bool vulkan_turnip_apex_supported = 12;
 }
 
 message Audio {

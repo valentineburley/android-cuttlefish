@@ -64,6 +64,7 @@ struct GuestConfig {
   bool gfxstream_gl_program_binary_link_status_supported = false;
   bool cross_domain_sharable_query_ring_supported = false;
   bool guest_lavapipe_supported = false;
+  bool turnip_supported = false;
   bool venus_supported = false;
   bool vhost_user_vsock = false;
   bool supports_bgra_framebuffers = false;
@@ -73,6 +74,7 @@ struct GuestConfig {
   bool has_vulkan_lavapipe_apex = false;
   bool has_vulkan_gfxstream_apex = false;
   bool has_vulkan_swiftshader_apex = false;
+  bool has_vulkan_turnip_apex = false;
   bool has_vulkan_venus_apex = false;
   std::optional<bool> enforce_mac80211_hwsim;
   std::optional<bool> use_sdcard;
