@@ -391,34 +391,31 @@ Result<std::unordered_map<std::string, std::string>> BootconfigArgsFromConfig(
               : "com.android.hardware.graphics.composer.ranchu";
 
   const GpuMode gpu_mode = instance.gpu_mode();
+  const char* vulkan_apex = "none";
   if (gpu_mode != GpuMode::None) {
     if (IsGfxstreamMode(gpu_mode)) {
       if (instance.has_vulkan_gfxstream_apex()) {
-        bootconfig_args["androidboot.vendor.apex.com.google.cf.vulkan"] =
-            "com.google.cf.vulkan.gfxstream";
+        vulkan_apex = "com.google.cf.vulkan.gfxstream";
       }
     } else if (gpu_mode == GpuMode::GuestLavapipe) {
       if (instance.has_vulkan_lavapipe_apex()) {
-        bootconfig_args["androidboot.vendor.apex.com.google.cf.vulkan"] =
-            "com.google.cf.vulkan.lavapipe";
+        vulkan_apex = "com.google.cf.vulkan.lavapipe";
       }
     } else if (gpu_mode == GpuMode::GuestSwiftshader) {
       if (instance.has_vulkan_swiftshader_apex()) {
-        bootconfig_args["androidboot.vendor.apex.com.google.cf.vulkan"] =
-            "com.google.cf.vulkan.swiftshader";
+        vulkan_apex = "com.google.cf.vulkan.swiftshader";
       }
     } else if (gpu_mode == GpuMode::Venus) {
       if (instance.has_vulkan_venus_apex()) {
-        bootconfig_args["androidboot.vendor.apex.com.google.cf.vulkan"] =
-            "com.google.cf.vulkan.venus";
+        vulkan_apex = "com.google.cf.vulkan.venus";
       }
     } else if (gpu_mode == GpuMode::DrmNctx) {
       if (instance.has_vulkan_turnip_apex()) {
-        bootconfig_args["androidboot.vendor.apex.com.google.cf.vulkan"] =
-            "com.google.cf.vulkan.turnip";
+        vulkan_apex = "com.google.cf.vulkan.turnip";
       }
     }
   }
+  bootconfig_args["androidboot.vendor.apex.com.google.cf.vulkan"] = "none"; // vulkan_apex;
 
   if (gpu_mode == GpuMode::GuestLavapipe || gpu_mode == GpuMode::Venus ||
       gpu_mode == GpuMode::DrmNctx) {
