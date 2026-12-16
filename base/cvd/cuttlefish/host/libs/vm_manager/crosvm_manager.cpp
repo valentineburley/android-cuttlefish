@@ -391,7 +391,8 @@ Result<VhostUserDeviceCommands> BuildVhostUserGpu(
   gpu_device_cmd.Cmd().AddParameter("gpu");
 
   const GpuMode gpu_mode = instance.gpu_mode();
-  CF_EXPECT(IsGfxstreamMode(gpu_mode) || IsGuestRenderingMode(gpu_mode),
+  CF_EXPECT(IsGfxstreamMode(gpu_mode) || IsGuestRenderingMode(gpu_mode) ||
+                gpu_mode == GpuMode::Venus || gpu_mode == GpuMode::DrmNctx,
             "GPU mode " << GpuModeString(gpu_mode)
                         << " not yet supported with vhost user gpu.");
 
@@ -411,6 +412,17 @@ Result<VhostUserDeviceCommands> BuildVhostUserGpu(
     gpu_params_json["context-types"] = "gfxstream-vulkan";
     gpu_params_json["egl"] = false;
     gpu_params_json["gles"] = false;
+  } else if (gpu_mode == GpuMode::Venus || gpu_mode == GpuMode::DrmNctx) {
+    const std::string context_type =
+        gpu_mode == GpuMode::DrmNctx ? "drm" : "venus";
+    gpu_params_json["backend"] = "virglrenderer";
+    gpu_params_json["context-types"] = context_type + ":cross-domain";
+    gpu_params_json["egl"] = false;
+    gpu_params_json["gles"] = false;
+    gpu_params_json["vulkan"] = true;
+    gpu_params_json["implicit-render-server"] = true;
+    gpu_device_cmd.Cmd().AddEnvironmentVariable(
+        "RENDER_SERVER_EXEC_PATH", HostBinaryPath("virgl_render_server"));
   }
   gpu_params_json["glx"] = false;
   gpu_params_json["surfaceless"] = true;
@@ -473,9 +485,13 @@ Result<VhostUserDeviceCommands> BuildVhostUserGpu(
   // Connect device to main crosvm:
   gpu_device_cmd.Cmd().AddParameter("--socket=", gpu_device_socket_path);
 
+  const std::string fixed_blob_mapping =
+      (gpu_mode == GpuMode::Venus || gpu_mode == GpuMode::DrmNctx)
+          ? ",fixed-blob-mapping=true"
+          : "";
   main_crosvm_cmd->AddParameter(
       "--vhost-user=gpu,pci-address=", gpu_pci_address,
-      ",socket=", gpu_device_socket_path);
+      ",socket=", gpu_device_socket_path, fixed_blob_mapping);
 
   gpu_device_cmd.Cmd().AddParameter("--params");
   gpu_device_cmd.Cmd().AddParameter(ToSingleLineString(gpu_params_json));
