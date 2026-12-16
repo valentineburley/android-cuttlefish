@@ -43,7 +43,7 @@ crosvm_bin.spec(
         "qcow",
         "usb",
         "virgl_renderer",
-        "wl-dmabuf",
+        "vulkano",
     ],
     # TODO: schuffelen - fix the sandbox
     git = CROSVM_REMOTE,
@@ -69,7 +69,6 @@ crosvm_bin.annotation(
         "-Clink-arg=-Wl,-rpath,$$ORIGIN/../lib64",
     ],
     deps = [
-        "@@//:gbm",
         "@@//:gfxstream_backend_import",
         "@@//:virglrenderer_import",
     ],
@@ -77,7 +76,7 @@ crosvm_bin.annotation(
 crosvm_bin.annotation(
     crate = "rutabaga_gfx",
     crate_features = [
-        "gbm",
+        "vulkano",
         "virgl_renderer",
     ],
     gen_build_script = "off",
@@ -93,7 +92,6 @@ crosvm_bin.annotation(
         "-Clink-arg=-Wl,-rpath,$$ORIGIN/../lib64",
     ],
     deps = [
-        "@@//:gbm",
         "@@//:gfxstream_backend_import",
         "@@//:virglrenderer_import",
     ],
